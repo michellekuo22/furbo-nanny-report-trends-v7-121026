@@ -3290,9 +3290,9 @@ function dayData(d) {
   return x;
 }
 const ddCmp = (v, a) => v >= a ? 'more' : 'less';
-function n2Chart(k, d) {
+function n2Chart(k, d, over) {
   const g = CH[k], lt = n2Letters(d), jr = ddRnd(+d * 31 + k.length * 17);
-  const vals = baseKey(d) ? g.vals.slice() : g.vals.map(h => Math.max(8, Math.min(g.area, Math.round(h * (.65 + .7 * jr())))));
+  const vals = over ? over.map(f => Math.round(f * g.area)) : baseKey(d) ? g.vals.slice() : g.vals.map(h => Math.max(8, Math.min(g.area, Math.round(h * (.65 + .7 * jr())))));
   return '<div class="n2-ch" style="height:' + g.h + 'px">' +
     vals.map((h, i) => '<i class="' + (i === 6 ? 'hi' : '') + '" style="--bi:' + i + ';left:' + RP_X[i] + 'px;top:' + (g.area - h) + 'px;height:' + h + 'px"></i>').join('') +   // the selected day (last bar) is the dark one
     (g.t15 ? '<img class="n2-ln n15" src="' + N2 + 'dash15.svg" alt="" style="top:' + (g.line - .25) + 'px">' : '<img class="n2-ln" src="' + A + g.lf + '.svg" alt="" style="top:' + g.line + 'px">') +
@@ -3361,16 +3361,30 @@ function n2Cmp(a, s, unitA, unitS, fa, fs, cls) {   // Figma comparison box (325
 }
 const bd = t => '<b>' + t + '</b>';
 // ── Eating & Drinking ──
+// Eating & Drinking edge cases from the Figma ("No eating and drinking events" / "Only captured eating or drinking"), shown on these days
+const ED_SPEC = { 9: 'none', 10: 'only' };
+const ED_EAT_FEW = [.12, 0, 0, .55, .1, .1, 0];   // faint bars, nothing today
 function n2ED(d) {
-  const D = dayData(d), e = D.eat, w = D.drink;
-  const card = (k, title, num) => n2Gray(k, title, { avg: num }, d);
-  return '<div class="n2-card"><div class="n2-ed-wrap"><p class="n2-p">Archie ate <b>' + e.n + ' times</b><span class="r"> and</span><b> </b><span class="r">drank</span><b> ' + w.n + ' times</b> today.</p>' +
-    '<div class="n2-grays">' + card('eat', 'Eating', e.avg) + card('drink', 'Drinking', w.avg) + '</div></div>' +
+  const D = dayData(d), e = D.eat, w = D.drink, sp = ED_SPEC[+d];
+  const card = (k, title, num, over) => n2Gray(k, title, { avg: num, over: over }, d);
+  let txt, eg, dg;
+  if (sp === 'none') {
+    txt = 'Archie <b>wasn’t seen eating or drinking</b> today. Make sure the bowls are in your camera’s view.';
+    eg = card('eat', 'Eating', 1, ED_EAT_FEW); dg = card('drink', 'Drinking', 1, [0, 0, 0, .12, .1, .1, 0]);
+  } else if (sp === 'only') {
+    txt = 'Archie drank <b>2 times</b> today but wasn’t seen eating.';
+    eg = card('eat', 'Eating', 1, ED_EAT_FEW); dg = card('drink', 'Drinking', 5);
+  } else {
+    txt = 'Archie ate <b>' + e.n + ' times</b><span class="r"> and</span><b> </b><span class="r">drank</span><b> ' + w.n + ' times</b> today.';
+    eg = card('eat', 'Eating', e.avg); dg = card('drink', 'Drinking', w.avg);
+  }
+  return '<div class="n2-card"><div class="n2-ed-wrap"><p class="n2-p">' + txt + '</p>' +
+    '<div class="n2-grays">' + eg + dg + '</div></div>' +
     '<div class="rp-link rp-link2"><img src="' + A + 'v2_videos.svg" alt=""><span>View <b data-vhsearch="Eating">Eating</b> and <b data-vhsearch="Drinking">Drinking</b> videos</span></div></div>';
 }
 // ── Activity / Barking ──
-function n2Row(k, num, d) { return '<div class="n2-row"><div class="n2-ed-m">' + n2Icon(k) + n2Num(num) + '</div>' + n2Chart(k, d) + '</div>'; }
-function n2Gray(k, title, o, d) { return '<div class="n2-gray n2-g2"><div class="n2-top"><b>' + title + '</b><small>Last 7 days</small></div>' + n2Row(k, o.avg, d) + '</div>'; }
+function n2Row(k, num, d, over) { return '<div class="n2-row"><div class="n2-ed-m">' + n2Icon(k) + n2Num(num) + '</div>' + n2Chart(k, d, over) + '</div>'; }
+function n2Gray(k, title, o, d) { return '<div class="n2-gray n2-g2"><div class="n2-top"><b>' + title + '</b><small>Last 7 days</small></div>' + n2Row(k, o.avg, d, o.over) + '</div>'; }
 function n2Act(d) {
   const D = dayData(d), a = D.act, u = ddCmp(a.n, a.avg), s = a.n < a.sim ? 'less' : 'more';
   const head = PREMIUM
@@ -4347,10 +4361,15 @@ document.addEventListener('touchmove', function(e) { if (e.touches.length > 1) e
   <button data-v="O">Current Design</button>
   <button data-v="S">Standard</button>
   <button data-v="P" class="on">Premium</button>
-  <div class="hlrow" id="dp-go"><b>Trends shortcuts</b>
+  <div class="hlrow" id="dp-go"><b>Trends Example</b>
     <button data-go="07">1–7th day<small>Baseline builds</small></button>
     <button data-go="14">8+ day (weekday)<small>Last 3 days vs. baseline</small></button>
     <button data-go="19">8+ day (Saturday)<small>Last 7 days vs. baseline + tip</small></button>
+  </div>
+  <div class="hlrow" id="dp-go2"><b>Eating &amp; Drinking</b>
+    <button data-go="09">No events</button>
+    <button data-go="10">Partial events</button>
+    <button data-go="08">All events</button>
   </div>
 </aside>
 <script>
@@ -4370,6 +4389,17 @@ dpPanel.addEventListener('click', e => {
     const pg = document.getElementById('page-report');
     if (!pg.classList.contains('show')) document.querySelector('.nav-item[data-tab="report"]').click();
     renderReportDay(go.dataset.go); pg.scrollTop = 0;
+    if (go.closest('#dp-go2')) {   // Eating & Drinking examples: land on that section once the report has loaded
+      let tries = 0; const land = () => {
+        const sec = [...pg.querySelectorAll('.rp-sec')].find(x => /^Eating & Drinking/.test(x.textContent.trim()));
+        if (pg.classList.contains('loading') || !sec) { if (++tries < 40) setTimeout(land, 100); return; }
+        const sc = document.getElementById('screen').getBoundingClientRect().width / 390 || 1;
+        const strip = document.getElementById('rp-days').getBoundingClientRect();
+        const top = sec.getBoundingClientRect().top - strip.bottom - 8;
+        pg.scrollTo({ top: pg.scrollTop + top / sc, behavior: 'smooth' });
+      };
+      setTimeout(land, 150);
+    }
     if (matchMedia('(max-width: 560px)').matches) setTimeout(() => dpPanel.classList.remove('open'), 150);
     return;
   }
