@@ -3343,7 +3343,7 @@ function n2Week(d) {
     body = '<p>' + t[0] + ': <b>' + t[1] + '</b> than his daily average so far.</p><p class="gap">' + t[2] + '</p>';
   } else if (isSat(n)) {                // 8+ days, Saturday: past 7 days + weekend tip
     head = tdate2(n - 6) + ' – ' + tdate2(n);
-    body = '<p>Barking: <b>58% more</b> than usual by Friday. Calm until Wednesday, then his barking climbed every day through Friday. Well outside Archie’s usual range.</p>' +
+    body = '<p>Barking: <b>58% more</b> than usual by Friday.</p><p class="gap">Calm until Wednesday, then his barking climbed every day through Friday. Well outside Archie’s usual range.</p>' +
       '<p class="gap n2-tip">💡<b>This weekend:</b> If he barks at the window, try closing the curtains for a day and compare his barking.</p>';
   } else {                              // 8+ days, weekday: last 3 days, 2 bullets
     const t = TR_WEEKDAY[n] || TR_WEEKDAY[15];
