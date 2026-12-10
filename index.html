@@ -4216,11 +4216,9 @@ function setupInfoSheet() {
     '<div class="sh-h"><h3>' + title + '</h3><button class="sh-x" data-sheet-close aria-label="Close"><img src="' + N2 + 'close.svg" alt=""></button></div><div class="sh-b">' + body + '</div></div></div>';
   document.getElementById('screen').insertAdjacentHTML('beforeend',
     // Figma "Weekly Summary_learn more"
-    mk('n2-sheet', 'How Weekly Summary works?', '<p>A <b>Premium-only</b> recap of your pets’ <b class="bl">past 7 days</b>, highlighting habits, changes, and helpful tips.</p>' +
-      '<p>“Usual” is your pet’s own daily average over the 30 days before the last 7 days, not counting days without a report or unusual weeks.</p>') +
+    mk('n2-sheet', 'How Trend works?', '<p>Every day, Furbo compares your pet’s <b class="bl">last 3 days</b> with their usual routine: their daily average from the previous week.<br>Trends start once there’s a full week of data.</p><p>You’ll see what’s changed most, how they compare with dogs of the same breed and age, and a weekend tip every Saturday.</p><p>This limited-time beta helps you spot changes. It’s not medical advice.</p>') +
     // Figma "Benchmark_learn more"
-    mk('n2-sheet-bm', 'How we compare similar pets?', '<p>We compare your pet’s daily averages with other pets of the <b class="bl">same breed and age</b> group in the Furbo community.</p>' +
-      '<p>Every pet is different. These comparisons help you understand their habits and understand what’s usual for pets like yours.</p>'));
+    mk('n2-sheet-bm', 'Comparing with similar pets', '<p>Furbo compares your pet’s daily averages with pets of the <b class="bl">same breed and age</b> across the Furbo community.</p><p>Every pet is different, so think of this as a guide to what’s typical for pets like yours, not a health check.</p>'));
   document.querySelectorAll('.n2-sheet').forEach(sh => sh.addEventListener('click', e => { if (e.target.closest('[data-sheet-close]')) closeInfoSheet(); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInfoSheet(); });
 }
