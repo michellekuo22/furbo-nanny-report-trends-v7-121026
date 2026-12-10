@@ -47,7 +47,7 @@ img { display: block; }
   background: rgba(0,0,0,0.28); z-index: 70; pointer-events: none; }
 .screen.kb-open::after { display: none; }
 /* home indicator line at the bottom of the Vet Brief, Edit Log and Learn more sheets (Figma: black, 134 x 5, 8px from the bottom) */
-#vb-sheet.show::after, #lm-sheet.show::after, .ne-sheet.show::after { content: ''; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 100px; background: #000; z-index: 8; pointer-events: none; }
+#vb-sheet.show::after, #lm-sheet.show::after, .ne-sheet.show::after, .n2-sheet.show::after { content: ''; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 100px; background: #000; z-index: 8; pointer-events: none; }
 .ne-sheet.qw::after { display: none; }
 /* the image that Download saves: the Vet Brief as shown, on one tall page */
 .sh2.vb-export { position: fixed; left: -10000px; top: 0; right: auto; bottom: auto; width: 390px; height: auto; display: block; z-index: -1; pointer-events: none; background: #FBF9F5; }
